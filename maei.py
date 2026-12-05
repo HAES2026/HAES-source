@@ -1,11 +1,6 @@
 import sys
 import time
 
-
-# --------------------------------------------------------------------------
-# Loading (SPMF utility format; identical filtering rules to the samplers
-# and the oracle: items absent from the investment table are dropped)
-# --------------------------------------------------------------------------
 def load_spmf(dataset_file, investments, delim=":"):
     transactions = []
     with open(dataset_file) as f:
