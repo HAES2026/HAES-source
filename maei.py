@@ -26,9 +26,6 @@ def _item_key(it):
         return (1, 0, it)
 
 
-# --------------------------------------------------------------------------
-# First scan: mu(Tj), single-item aeub, Pruning Strategy 1
-# --------------------------------------------------------------------------
 def first_scan(transactions, investments):
     mu_sum = {}
     for trans in transactions:
@@ -38,9 +35,6 @@ def first_scan(transactions, investments):
     return {it: mu_sum[it] / investments[it] for it in mu_sum}
 
 
-# --------------------------------------------------------------------------
-# AE-List container
-# --------------------------------------------------------------------------
 class AEList(object):
     __slots__ = ("items", "inv", "entries")
 
@@ -56,19 +50,16 @@ class AEList(object):
         return self.utility() / (self.inv * len(self.items))
 
 
-# --------------------------------------------------------------------------
-# Second scan: 1-item AE-Lists + EAECS (Algorithm 1, lines 5-10)
-# --------------------------------------------------------------------------
 def second_scan(transactions, investments, kept, order_index, minae,
                 build_eaecs=True):
     entries = {it: [] for it in kept}
     pair_mu = {} if build_eaecs else None
 
     for tid, trans in enumerate(transactions):
-        t_items = [it for it in trans if it in kept]  # Alg 1, line 6
+        t_items = [it for it in trans if it in kept]  
         if not t_items:
             continue
-        t_items.sort(key=lambda it: order_index[it])  # Alg 1, line 7
+        t_items.sort(key=lambda it: order_index[it])  
         n = len(t_items)
         mru = [0.0] * n
         mrinv = [0.0] * n
@@ -105,10 +96,10 @@ def mae_of(ae_list):
     total = 0.0
     for (_tid, u, mru, minrinv, rn) in ae_list.entries:
         if mru == 0.0:
-            continue  # case 3
-        if mru > u / L:  # case 1
+            continue  
+        if mru > u / L:  
             total += (u + mru * rn) / ((inv + minrinv) * (L + rn))
-        else:  # case 2
+        else:  
             total += (u + mru) / ((inv + minrinv) * (L + 1))
     return total
 
@@ -143,9 +134,6 @@ def construct(p_ae, px_ae, py_ae, stats=None):
     return AEList(px_ae.items + (py_ae.items[-1],), inv, out)
 
 
-# --------------------------------------------------------------------------
-# Mining (Algorithm 2) -- iterative DFS, identical visit order
-# --------------------------------------------------------------------------
 def _mine(prefix_ae, extensions, minae, eaecs, out, stats, m, M,
           use_ps2, use_ps3):
     for idx, px_ae in enumerate(extensions):
@@ -214,9 +202,6 @@ def maei(dataset_file=None, investments=None, minae=0.0, delim=":",
             "stats": stats, "M": M, "m": m, "minae": minae}
 
 
-# --------------------------------------------------------------------------
-# The paper's worked example (Tables 1-3)
-# --------------------------------------------------------------------------
 PAPER_EUTIL = {"a": 2, "b": 4, "c": 2, "d": 1, "e": 4, "f": 5, "g": 2}
 PAPER_INV = {"a": 77.0, "b": 64.0, "c": 84.0, "d": 108.0, "e": 90.0,
              "f": 55.0, "g": 160.0}
@@ -296,11 +281,7 @@ def run_paper_example(verbose=True):
         trunc = int(eaecs[key] * 10000) / 10000.0  # paper truncates
         assert abs(trunc - val) < 1e-9, (key, eaecs[key], val)
     if verbose:
-        print("maei.py: paper-example assertions passed (first-scan aeub "
-              "fractions, derived order, order-robust Fig-3 rows, all "
-              "order-independent fields, singleton ae on the printed "
-              "tables, mae(d) per Def 4.5, both Construct anchors, "
-              "9 EAECS cells by 4-decimal truncation).")
+        print("maei.py: paper-example assertions passed.")
     return True
 
 
