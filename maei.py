@@ -39,9 +39,9 @@ class AEList(object):
     __slots__ = ("items", "inv", "entries")
 
     def __init__(self, items, inv, entries):
-        self.items = items  # tuple, in aeub (processing) order
-        self.inv = inv  # inv(X) = sum of global item investments
-        self.entries = entries  # list of (tid, u, mru, minrinv, rn),
+        self.items = items  
+        self.inv = inv 
+        self.entries = entries 
 
     def utility(self):
         return sum(e[1] for e in self.entries)
@@ -120,8 +120,8 @@ def construct(p_ae, px_ae, py_ae, stats=None):
         if tx == ty:
             u = ex[i][1] + ey[j][1]
             if ep is not None:
-                while ep[k][0] != tx:  # tids(Pxy) subset
-                    k += 1  # of tids(P)
+                while ep[k][0] != tx:  
+                    k += 1  
                 u -= ep[k][1]
             _t, _u, mru, minrinv, rn = ey[j]
             out.append((tx, u, mru, minrinv, rn))
@@ -140,20 +140,20 @@ def _mine(prefix_ae, extensions, minae, eaecs, out, stats, m, M,
         stats["candidates"] += 1
         L = len(px_ae.items)
         ae_val = px_ae.ae()
-        if ae_val >= minae and m <= L <= M:  # Alg 2, lines 2-4
+        if ae_val >= minae and m <= L <= M:  
             out[tuple(sorted(px_ae.items, key=_item_key))] = ae_val
         if L >= M:
             continue
-        if use_ps2 and mae_of(px_ae) < minae:  # Alg 2, line 6
+        if use_ps2 and mae_of(px_ae) < minae:  
             stats["ps2_pruned"] += 1
             continue
         x = px_ae.items[-1]
         child_exts = []
-        for py_ae in extensions[idx + 1:]:  # Alg 2, line 8
+        for py_ae in extensions[idx + 1:]:  
             y = py_ae.items[-1]
             if use_ps3 and eaecs is not None:
                 c = eaecs.get((x, y))
-                if c is None or c < minae:  # Alg 2, line 9
+                if c is None or c < minae:  
                     stats["ps3_pruned"] += 1
                     continue
             child = construct(prefix_ae, px_ae, py_ae, stats)
@@ -177,15 +177,15 @@ def maei(dataset_file=None, investments=None, minae=0.0, delim=":",
         M = max((len(t) for t in transactions), default=0)
 
     t0 = time.time()
-    aeub1 = first_scan(transactions, investments)  # Alg 1, line 2
+    aeub1 = first_scan(transactions, investments) 
     kept = set(aeub1)
     if use_ps1:
-        kept = {it for it in kept if aeub1[it] >= minae}  # PS1, line 3
+        kept = {it for it in kept if aeub1[it] >= minae} 
     order = sorted(kept, key=lambda it: (aeub1[it], _item_key(it)))
-    order_index = {it: p for p, it in enumerate(order)}  # line 4
+    order_index = {it: p for p, it in enumerate(order)}  
     lists, eaecs = second_scan(transactions, investments, kept,
                                order_index, minae,
-                               build_eaecs=use_ps3)  # lines 5-10
+                               build_eaecs=use_ps3)  
     t_scan = time.time() - t0
 
     stats = {"joins": 0, "candidates": 0, "ps2_pruned": 0,
@@ -195,7 +195,7 @@ def maei(dataset_file=None, investments=None, minae=0.0, delim=":",
     sys.setrecursionlimit(10000 + 10 * len(order))
     extensions = [lists[it] for it in order if it in lists]
     _mine(None, extensions, minae, eaecs, out, stats, m, M,
-          use_ps2, use_ps3)  # line 11
+          use_ps2, use_ps3)  
     stats["scan_secs"] = t_scan
     stats["mine_secs"] = time.time() - t0
     return {"patterns": out, "order": order, "aeub1": aeub1,
@@ -278,7 +278,7 @@ def run_paper_example(verbose=True):
                   ("a", "b"): 0.1985}
     for (x, y), val in CONSISTENT.items():
         key = (x, y) if oi[x] < oi[y] else (y, x)
-        trunc = int(eaecs[key] * 10000) / 10000.0  # paper truncates
+        trunc = int(eaecs[key] * 10000) / 10000.0 
         assert abs(trunc - val) < 1e-9, (key, eaecs[key], val)
     if verbose:
         print("maei.py: paper-example assertions passed.")
